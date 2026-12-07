@@ -12,6 +12,8 @@ const API_BASE = "http://127.0.0.1:3876";
 const API_HOST_PERMISSION = "http://127.0.0.1/*";
 const REQUEST_TIMEOUT_MS = 10000;
 const MENU_ID = "add-to-super-productivity";
+const POPUP_WIDTH = 840;
+const POPUP_HEIGHT = 400;
 const ORIGIN_RULE_ID = 1;
 const INBOX_PROJECT_ID = "INBOX_PROJECT";
 // Super Productivity priorities: 1 = Low, 2 = Medium, 3 = High.
@@ -70,6 +72,12 @@ chrome.runtime.onStartup.addListener(() => {
   ensureOriginRule().catch((error) => setGlobalFeedback(false, error.message));
 });
 
+chrome.action.onClicked.addListener((tab) => {
+  openClipperWindow(tab).catch((error) => {
+    setTabFeedback(tab?.id, false, getErrorMessage(error));
+  });
+});
+
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId !== MENU_ID) return;
 
@@ -113,6 +121,47 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   sendResponse({ ok: false, error: serializeError(new Error("Unsupported message.")) });
   return false;
 });
+
+// Open the clipper as an 840x400 detached popup window (matching the MS To Do
+// bookmarklet) rather than a toolbar default_popup, which browsers cap at 800px.
+async function openClipperWindow(tab) {
+  const url = new URL(chrome.runtime.getURL("popup.html"));
+  if (Number.isInteger(tab?.id) && tab.id >= 0) {
+    url.searchParams.set("tabId", String(tab.id));
+  }
+
+  if (!chrome.windows?.create) {
+    await chrome.tabs.create({ url: url.toString() });
+    return;
+  }
+
+  const createData = {
+    url: url.toString(),
+    type: "popup",
+    width: POPUP_WIDTH,
+    height: POPUP_HEIGHT,
+    focused: true
+  };
+
+  if (Number.isInteger(tab?.windowId)) {
+    try {
+      const win = await chrome.windows.get(tab.windowId);
+      if (
+        Number.isFinite(win.left) &&
+        Number.isFinite(win.top) &&
+        Number.isFinite(win.width) &&
+        Number.isFinite(win.height)
+      ) {
+        createData.left = Math.round(win.left + (win.width - POPUP_WIDTH) / 2);
+        createData.top = Math.round(win.top + (win.height - POPUP_HEIGHT) / 2);
+      }
+    } catch {
+      // Fall back to default window placement.
+    }
+  }
+
+  await chrome.windows.create(createData);
+}
 
 async function createTaskFromContext(info, tab) {
   const pageUrl = info.linkUrl || info.pageUrl || tab?.url || "";

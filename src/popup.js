@@ -61,8 +61,22 @@ titleInput.addEventListener("focus", () => {
   isTitleMousedown = false;
 });
 
-async function initialize() {
+async function getTargetTab() {
+  const rawTabId = new URLSearchParams(window.location.search).get("tabId");
+  const tabId = rawTabId === null ? NaN : Number(rawTabId);
+  if (Number.isInteger(tabId) && tabId >= 0) {
+    try {
+      return await chrome.tabs.get(tabId);
+    } catch {
+      return undefined;
+    }
+  }
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
+async function initialize() {
+  const tab = await getTargetTab();
   activeTabId = tab?.id;
   const pageUrl = tab?.url || "";
   const pageTitle = cleanTitle(tab?.title || pageUrl, pageUrl);

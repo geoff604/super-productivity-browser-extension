@@ -45,9 +45,11 @@
         --scroll-track: rgba(77, 142, 247, .1);
       }
 
+      html, body { height: 100%; margin: 0; }
       body {
-        width: 600px; margin: 0; padding: 12px;
+        width: 100%; padding: 12px;
         box-sizing: border-box;
+        display: flex; flex-direction: column;
         font: 14px 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         color: var(--text); background: var(--bg);
       }
@@ -61,8 +63,9 @@
         outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--glow);
       }
 
-      .row { display: flex; align-items: center; margin-bottom: 8px; }
-      .top-row { justify-content: space-between; margin-top: 16px; }
+      .row { display: flex; align-items: center; flex-shrink: 0; margin-bottom: 8px; }
+      .top-row { justify-content: space-between; gap: 12px; margin-top: 16px; }
+      .project-row { flex: 1 1 auto; min-width: 0; margin: 0; }
 
       /* Enlarge the Project label's hit area so focusing the dropdown is easy,
          without shifting layout. Bottom stays short of the star row below. */
@@ -73,8 +76,8 @@
       }
 
       /* Project dropdown with type-to-search */
-      .smart-search-wrapper { position: relative; display: inline-block; }
-      #project { min-width: 260px; max-width: 380px; }
+      .smart-search-wrapper { position: relative; flex: 1 1 auto; min-width: 0; }
+      #project { width: 100%; min-width: 0; }
       #search-buffer-display {
         position: absolute; bottom: 100%; left: 0; z-index: 10;
         padding: 1px 8px; border-radius: 4px 4px 0 0;
@@ -83,7 +86,7 @@
       }
       #smart-search-results {
         position: absolute; top: 100%; left: 0; z-index: 10;
-        width: 100%; min-width: 260px; box-sizing: border-box;
+        width: 100%; box-sizing: border-box;
         max-height: 250px; overflow-y: auto; margin: 0; padding: 0; list-style: none;
         background: var(--bg-field); border: 1px solid var(--border); border-radius: 0 0 4px 4px;
         box-shadow: 0 4px 6px var(--shadow);
@@ -101,6 +104,7 @@
       #smart-search-results::-webkit-scrollbar-track { background: var(--scroll-track); }
 
       #theme-toggle {
+        order: 1; flex-shrink: 0;
         padding: 4px 9px; cursor: pointer; font: inherit; font-size: 13px;
         color: var(--text); background: var(--bg-field);
         border: 1px solid var(--border); border-radius: 4px;
@@ -122,10 +126,11 @@
       #deadline { flex-shrink: 0; width: 140px; }
 
       #note {
-        display: block; width: 100%; height: 170px; resize: vertical; padding: 9px;
+        display: block; width: 100%; flex: 1 1 auto; min-height: 100px;
+        resize: vertical; padding: 9px;
       }
 
-      .actions { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+      .actions { display: flex; align-items: center; flex-shrink: 0; gap: 6px; margin-top: 8px; }
       .actions button {
         padding: 7px 16px; border-radius: 4px; cursor: pointer; font: inherit; font-weight: 500;
       }
@@ -142,7 +147,10 @@
   </head>
   <body>
     <div class="row top-row">
-      <div class="row" style="margin: 0">
+      <!-- Placed before the project dropdown in the DOM so Shift+Tab from
+           Project reaches Theme, while CSS order keeps Theme on the right. -->
+      <button id="theme-toggle" type="button" title="Switch between light and dark">🌓 Theme</button>
+      <div class="row project-row">
         <label for="project">Project:</label>
         <div class="smart-search-wrapper">
           <div id="search-buffer-display" hidden></div>
@@ -152,7 +160,6 @@
           <ul id="smart-search-results" role="listbox" aria-label="Matching projects" hidden></ul>
         </div>
       </div>
-      <button id="theme-toggle" type="button" title="Switch between light and dark">🌓 Theme</button>
     </div>
 
     <div class="row">
