@@ -59,10 +59,6 @@ If **Test connection** fails, check that the app is running and the local REST A
 - **Add** saves the task and clears the form; **Add & Close** (or `Ctrl+Shift+Enter` anywhere) saves and closes the popup.
 - **🌓 Theme** switches between light and dark. Until you use it, the popup follows your system theme.
 
-### How High priority is set
-
-A starred task is sent with `priority: 3` (High). Current Super Productivity versions ignore that field in the local REST API, so when the created task comes back without a priority, the extension falls back to short syntax: it renames the task to a placeholder ending in `p1`, waits for the app to turn that into High priority, then restores the real title, stored literally. Your page title itself is never parsed as short syntax. The fallback needs priority short syntax turned on (it is by default); if the priority does not appear, the popup says so.
-
 ## What goes into the task
 
 | How you add it | Task title | Notes |

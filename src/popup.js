@@ -225,8 +225,7 @@ async function submitTask(closeAfterAdd) {
     });
     if (!result?.ok) throw result?.error;
 
-    const priorityMissed = isHighPriority && result.data?.priorityApplied === false;
-    if (closeAfterAdd && !priorityMissed) {
+    if (closeAfterAdd) {
       window.close();
       return;
     }
@@ -236,14 +235,7 @@ async function submitTask(closeAfterAdd) {
     deadlineInput.value = "";
     syncQuickDateButtons();
     setStarred(false);
-    if (priorityMissed) {
-      showStatus(
-        "Task added, but High priority could not be set. Turn on priority short syntax in Super Productivity (Settings -> Short Syntax).",
-        "warn"
-      );
-    } else {
-      showStatus("Task added.", "ok");
-    }
+    showStatus("Task added.", "ok");
   } catch (error) {
     showStatus(formatError(error), "err");
   } finally {
