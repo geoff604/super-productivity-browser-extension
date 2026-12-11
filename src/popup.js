@@ -6,6 +6,10 @@ const projectSelect = document.getElementById("project");
 const starButton = document.getElementById("star");
 const titleInput = document.getElementById("title");
 const deadlineInput = document.getElementById("deadline");
+const quickDateButtons = [
+  { button: document.getElementById("deadline-today"), offsetDays: 0 },
+  { button: document.getElementById("deadline-tomorrow"), offsetDays: 1 }
+];
 const noteInput = document.getElementById("note");
 const addButton = document.getElementById("add");
 const addCloseButton = document.getElementById("add-close");
@@ -31,6 +35,15 @@ setTimeout(() => {
 initialize().catch((error) => showStatus(formatError(error), "err"));
 
 starButton.addEventListener("click", () => setStarred(starButton.getAttribute("aria-pressed") !== "true"));
+for (const { button, offsetDays } of quickDateButtons) {
+  button.addEventListener("click", () => {
+    const target = formatLocalDate(offsetDays);
+    deadlineInput.value = deadlineInput.value === target ? "" : target;
+    syncQuickDateButtons();
+  });
+}
+deadlineInput.addEventListener("input", syncQuickDateButtons);
+deadlineInput.addEventListener("change", syncQuickDateButtons);
 addButton.addEventListener("click", () => submitTask(false));
 addCloseButton.addEventListener("click", () => submitTask(true));
 themeToggle.addEventListener("click", toggleTheme);
@@ -169,6 +182,22 @@ function setStarred(isStarred) {
   starButton.setAttribute("aria-pressed", String(isStarred));
 }
 
+function formatLocalDate(offsetDays = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + offsetDays);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function syncQuickDateButtons() {
+  const value = deadlineInput.value;
+  for (const { button, offsetDays } of quickDateButtons) {
+    button.setAttribute("aria-pressed", String(value === formatLocalDate(offsetDays)));
+  }
+}
+
 async function submitTask(closeAfterAdd) {
   if (isSubmitting) return;
 
@@ -205,6 +234,7 @@ async function submitTask(closeAfterAdd) {
     titleInput.value = "";
     noteInput.value = "";
     deadlineInput.value = "";
+    syncQuickDateButtons();
     setStarred(false);
     if (priorityMissed) {
       showStatus(

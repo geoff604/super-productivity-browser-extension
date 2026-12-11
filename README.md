@@ -54,7 +54,7 @@ If **Test connection** fails, check that the app is running and the local REST A
 - **Project:** starts on the Inbox. The dropdown has focus when the popup opens, so you can type part of a project name right away. Matches are ranked exact, prefix, word start, substring, then fuzzy (small typos are fine), and leading emojis in project names are ignored. Use `↑`/`↓` and `Enter` to pick, `Escape` or `Backspace` to clear the search. The project list is cached so the popup opens instantly, then refreshes in the background.
 - **Star:** sets the task to **High** priority.
 - **Title:** the page title. On Gmail, the ` - you@gmail.com - Gmail` suffix is removed. Press `Enter` in the title to add.
-- **Deadline:** sets the task's deadline day. A deadline of today also plans the task for Today, as in the app.
+- **Deadline:** sets the task's deadline day using the **Today** / **Tomorrow** buttons or the date picker. A deadline of today also plans the task for Today, as in the app.
 - **Note:** becomes the task's notes exactly as shown. It starts with the title, the page URL, and any text you had selected.
 - **Add** saves the task and clears the form; **Add & Close** (or `Ctrl+Shift+Enter` anywhere) saves and closes the popup.
 - **🌓 Theme** switches between light and dark. Until you use it, the popup follows your system theme.

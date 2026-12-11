@@ -64,7 +64,8 @@
       }
 
       .row { display: flex; align-items: center; flex-shrink: 0; margin-bottom: 8px; }
-      .top-row { justify-content: space-between; gap: 12px; margin-top: 16px; }
+      /* Reserve space above Project for #search-buffer-display without clipping. */
+      .top-row { justify-content: space-between; gap: 12px; margin-top: 8px; }
       .project-row { flex: 1 1 auto; min-width: 0; margin: 0; }
 
       /* Enlarge the Project label's hit area so focusing the dropdown is easy,
@@ -122,8 +123,29 @@
       #star[aria-pressed="true"] path { fill: var(--star-on); stroke: var(--star-on); }
 
       #title { flex: 1 1 auto; min-width: 0; }
-      .date-label { margin-left: 12px; }
+      .deadline-group {
+        display: flex; align-items: center; flex-shrink: 0;
+        gap: 4px; margin-left: 12px;
+      }
+      .quick-date {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 0 10px; font: inherit; font-weight: 500;
+        color: var(--text); background: var(--bg-field);
+        border: 1px solid var(--border); border-radius: 4px;
+        cursor: pointer; white-space: nowrap;
+      }
+      .quick-date:hover { background: var(--border); }
+      .quick-date[aria-pressed="true"] {
+        color: #fff; background: var(--accent); border-color: var(--accent);
+      }
+      .quick-date[aria-pressed="true"]:hover {
+        background: var(--accent-hover); border-color: var(--accent-hover);
+      }
       #deadline { flex-shrink: 0; width: 140px; }
+      /* Keep Title, quick-date buttons, and native date input at identical height. */
+      #title, .quick-date, #deadline {
+        box-sizing: border-box; height: 35px; padding-top: 0; padding-bottom: 0;
+      }
 
       #note {
         display: block; width: 100%; flex: 1 1 auto; min-height: 100px;
@@ -169,9 +191,12 @@
         </svg>
       </button>
       <label for="title">Title:</label>
-      <input id="title" type="text" maxlength="500" autocomplete="off">
-      <label for="deadline" class="date-label">Deadline:</label>
-      <input id="deadline" type="date">
+      <input id="title" type="text" autocomplete="off">
+      <div class="deadline-group" role="group" aria-label="Deadline">
+        <button id="deadline-today" type="button" class="quick-date" aria-pressed="false" title="Set deadline to today">Today</button>
+        <button id="deadline-tomorrow" type="button" class="quick-date" aria-pressed="false" title="Set deadline to tomorrow">Tomorrow</button>
+        <input id="deadline" type="date" aria-label="Deadline" title="Deadline">
+      </div>
     </div>
 
     <textarea id="note" aria-label="Note"></textarea>
